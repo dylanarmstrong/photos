@@ -1,15 +1,42 @@
+import type { Response } from 'express';
 import { renderToString } from 'react-dom/server';
 
-import { Album } from './pages/album/index.js';
-import { Details } from './pages/details/index.js';
-import { Home } from './pages/home/index.js';
-import { Status } from './pages/status.js';
+import type { Album } from './album.js';
+import { AlbumPage } from './pages/album/index.js';
+import { DetailsPage } from './pages/details/index.js';
+import { HomePage } from './pages/home/index.js';
+import { StatusPage } from './pages/status.js';
+import type { Photo } from './photo.js';
 
-import type { RenderOptions } from './types.js';
-import type { Response } from 'express';
+type RenderOptions =
+  | {
+      page: 'album';
+      properties: {
+        album: Album;
+        nextPage: number;
+        page: number;
+        pages: number;
+        prevPage: number;
+      };
+    }
+  | {
+      page: 'details';
+      properties: {
+        photo: Photo;
+        nextPage: number | undefined;
+        prevPage: number | undefined;
+        prevUrl: string;
+      };
+    }
+  | {
+      page: 'home';
+      properties: {
+        albums: Album[];
+      };
+    };
 
 const sendStatus = (response: Response, status: number) => {
-  const html = renderToString(<Status status={String(status)} />);
+  const html = renderToString(<StatusPage status={String(status)} />);
   response.status(status).send(
     `<!DOCTYPE html>
     ${html}`,
@@ -23,7 +50,7 @@ const render = (response: Response, options: RenderOptions) => {
     case 'album': {
       html.push(
         renderToString(
-          <Album
+          <AlbumPage
             album={properties.album}
             nextPage={String(properties.page + 1)}
             page={properties.page}
@@ -38,7 +65,7 @@ const render = (response: Response, options: RenderOptions) => {
     case 'details': {
       html.push(
         renderToString(
-          <Details
+          <DetailsPage
             nextPage={
               properties.nextPage === undefined
                 ? undefined
@@ -58,7 +85,7 @@ const render = (response: Response, options: RenderOptions) => {
     }
 
     default: {
-      html.push(renderToString(<Home albums={properties.albums} />));
+      html.push(renderToString(<HomePage albums={properties.albums} />));
       break;
     }
   }

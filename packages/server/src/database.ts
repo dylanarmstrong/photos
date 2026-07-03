@@ -3,61 +3,14 @@ import Database from 'better-sqlite3';
 import { Album } from './album.js';
 import { Photo } from './photo.js';
 
-import type { SqlRowAlbum, SqlRowExif } from './types.js';
+import { parseAlbumSchema } from './schemas/album.js';
+import { parseExifSchema } from './schemas/exif.js';
+import { filterUndefined } from './utilities.js';
 
-const exifFields = new Map<string, string>([
-  ['album', 'string'],
-  ['datetime', 'string'],
-  ['f_number', 'string'],
-  ['file', 'string'],
-  ['focal_length', 'string'],
-  ['gps_latitude', 'string'],
-  ['gps_latitude_ref', 'string'],
-  ['gps_longitude', 'string'],
-  ['gps_longitude_ref', 'string'],
-  ['height', 'number'],
-  ['iso_speed_ratings', 'string'],
-  ['make', 'string'],
-  ['model', 'string'],
-  ['shutter_speed_value', 'string'],
-  ['width', 'number'],
-]);
-
-const isExifRow = (value: unknown): value is SqlRowExif => {
-  let result = true;
-  for (const [key, type] of exifFields.entries()) {
-    if (result) {
-      const good =
-        Object.hasOwnProperty.call(value, key) &&
-        typeof (value as { [key: string]: unknown })[key] === type;
-      if (!good) {
-        result = false;
-      }
-    }
-  }
-  return result;
-};
-
-const isAlbums = (values: unknown[]): values is SqlRowAlbum[] =>
-  Array.isArray(values) &&
-  values.every(
-    (value) =>
-      Object.hasOwnProperty.call(value, 'album') &&
-      Object.hasOwnProperty.call(value, 'count') &&
-      Object.hasOwnProperty.call(value, 'country') &&
-      Object.hasOwnProperty.call(value, 'disabled') &&
-      Object.hasOwnProperty.call(value, 'month') &&
-      Object.hasOwnProperty.call(value, 'year') &&
-      typeof (value as SqlRowAlbum).album === 'string' &&
-      typeof (value as SqlRowAlbum).count === 'number' &&
-      typeof (value as SqlRowAlbum).country === 'string' &&
-      typeof (value as SqlRowAlbum).disabled === 'number' &&
-      typeof (value as SqlRowAlbum).month === 'string' &&
-      typeof (value as SqlRowAlbum).year === 'string',
-  );
-
-const database = new Database('../../images.db');
-database.pragma('journal_mode = WAL');
+const database = new Database('../../images.db', {
+  readonly: true,
+  fileMustExist: true,
+});
 
 const stmtGetAlbums = database.prepare(`
   WITH grouped AS (
@@ -110,22 +63,22 @@ const stmtGetExif = database.prepare(`
 `);
 
 const getAlbums = (): Album[] => {
-  const rows = stmtGetAlbums.all();
-  if (isAlbums(rows)) {
-    return rows.map((row) => {
-      const album = new Album(row);
-      for (const albumExif of stmtGetExif.all(album.name)) {
-        const eachRow = (exifRow: unknown) => {
-          if (isExifRow(exifRow)) {
-            album.addPhoto(new Photo(exifRow));
-          }
-        };
-        eachRow(albumExif);
-      }
-      return album;
-    });
-  }
-  return [];
+  const rows = stmtGetAlbums
+    .all()
+    .map((album) => parseAlbumSchema(album))
+    .filter((album) => filterUndefined(album));
+
+  return rows.map((row) => {
+    const album = new Album(row);
+    const exifRows = stmtGetExif
+      .all(album.name)
+      .map((exif) => parseExifSchema(exif))
+      .filter((exif) => filterUndefined(exif));
+    for (const exifRow of exifRows) {
+      album.addPhoto(new Photo(exifRow));
+    }
+    return album;
+  });
 };
 
 export { getAlbums };

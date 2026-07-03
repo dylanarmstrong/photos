@@ -1,17 +1,17 @@
-import { Data } from './data.js';
 import { Picture } from '../../components/picture.js';
 import { baseUrl, imagesPerPage } from '../../constants.js';
+import { Data } from './data.js';
 
-import type { IPhoto } from '../../types.js';
+import type { Photo } from '../../photo.js';
 
 type Properties = {
   readonly albumName: string;
   readonly index: number;
   readonly page: number;
-  readonly photo: IPhoto;
+  readonly photo: Photo;
 };
 
-const Photo = ({ albumName, index, page, photo }: Properties) => (
+const ViewPhoto = ({ albumName, index, page, photo }: Properties) => (
   <div
     className="relative flex h-auto flex-col self-end overflow-hidden"
     key={photo.file}
@@ -37,4 +37,4 @@ const Photo = ({ albumName, index, page, photo }: Properties) => (
   </div>
 );
 
-export { Photo };
+export { ViewPhoto };

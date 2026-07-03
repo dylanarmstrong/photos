@@ -1,4 +1,3 @@
-// @ts-expect-error vite isn't published quite correctly
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
@@ -24,30 +23,37 @@ export default defineConfig({
       targets: [
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff',
         },
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2',
         },
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff',
         },
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2',
         },
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/leaflet/dist/images/marker-icon-2x.png',
         },
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/leaflet/dist/images/marker-icon.png',
         },
         {
           dest: './',
+          rename: { stripBase: true },
           src: 'node_modules/leaflet/dist/images/marker-shadow.png',
         },
       ],

@@ -2,7 +2,8 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "lib": ["es2022", "dom", "dom.iterable"],
-    "outDir": "./lib"
+    "outDir": "./lib",
+    "rootDir": "./src"
   },
   "extends": "../../tsconfig.json",
   "include": ["./src/**/*"]

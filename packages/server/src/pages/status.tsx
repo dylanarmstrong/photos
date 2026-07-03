@@ -7,10 +7,10 @@ type Properties = {
 
 const message = "You've reached a page that doesn't exist.";
 
-const Status = ({ status }: Properties) => (
+const StatusPage = ({ status }: Properties) => (
   <Layout header={status}>
     <P>{message}</P>
   </Layout>
 );
 
-export { Status };
+export { StatusPage };

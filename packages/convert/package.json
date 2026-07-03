@@ -7,10 +7,10 @@
   "type": "module",
   "version": "0.0.0",
   "dependencies": {
-    "p-limit": "^6.2.0",
-    "sharp": "^0.34.3"
+    "p-limit": "^7.3.0",
+    "sharp": "^0.35.2"
   },
   "devDependencies": {
-    "@types/node": "^24.1.0"
+    "@types/node": "^26.0.1"
   }
 }

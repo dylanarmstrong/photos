@@ -1,23 +1,22 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
-import { Aside } from './aside.js';
-import { Chevron } from './chevron.js';
-import { Head } from './head.js';
 import { Layout } from '../../components/layout.js';
 import { Link } from '../../components/link.js';
 import { Picture } from '../../components/picture.js';
 import { baseUrl } from '../../constants.js';
-
-import type { IPhoto } from '../../types.js';
+import type { Photo } from '../../photo.js';
+import { Aside } from './aside.js';
+import { Chevron } from './chevron.js';
+import { Head } from './head.js';
 
 type Properties = {
-  readonly photo: IPhoto;
+  readonly photo: Photo;
   readonly nextPage: string | undefined;
   readonly prevPage: string | undefined;
   readonly prevUrl: string;
 };
 
-const Details = ({ photo, prevPage, nextPage, prevUrl }: Properties) => {
+const DetailsPage = ({ photo, prevPage, nextPage, prevUrl }: Properties) => {
   const { images } = photo;
   return (
     <Layout head={<Head />}>
@@ -64,4 +63,4 @@ const Details = ({ photo, prevPage, nextPage, prevUrl }: Properties) => {
   );
 };
 
-export { Details };
+export { DetailsPage };

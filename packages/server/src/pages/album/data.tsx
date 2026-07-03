@@ -1,10 +1,9 @@
 import { P } from '../../components/p.js';
-
-import type { IPhoto } from '../../types.js';
+import type { Photo } from '../../photo.js';
 
 type Properties = {
   readonly component: 'div' | 'figcaption';
-  readonly photo: IPhoto;
+  readonly photo: Photo;
 };
 
 const Data = ({ component, photo }: Properties) => {

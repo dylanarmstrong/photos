@@ -38,7 +38,7 @@ router.get('/:albumName', (request, response, next) => {
 
 router.get('/:albumName/:page', (request, response) => {
   const { albumName } = request.params;
-  const page = Number.parseInt(request.params.page, 10);
+  const page = Math.trunc(Number(request.params.page));
   log(request, `${albumName}/${page}`);
 
   if (Number.isNaN(page)) {
@@ -76,7 +76,7 @@ router.get('/:albumName/details/:index', (request, response) => {
   log(request, `${albumName}/details/${index}`);
 
   const photos = getAlbumImages(albumName);
-  const imageIndex = Number.parseInt(index);
+  const imageIndex = Math.trunc(Number(index));
 
   if (
     Number.isNaN(imageIndex) ||
@@ -87,7 +87,7 @@ router.get('/:albumName/details/:index', (request, response) => {
     return;
   }
 
-  const photo = photos[imageIndex];
+  const photo = photos.at(imageIndex);
   if (photo) {
     render(response, {
       page: 'details',
@@ -113,7 +113,7 @@ router.get('/:albumName/', (request, response) => {
   response.redirect(`${baseUrl}/${albumName}/1`);
 });
 
-router.get('/', async (request, response, next) => {
+router.get('/', (request, response, next) => {
   if (request.originalUrl.at(-1) !== '/') {
     next();
     return;

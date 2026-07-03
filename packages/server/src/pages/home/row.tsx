@@ -1,11 +1,10 @@
+import type { Album } from '../../album.js';
 import { Link } from '../../components/link.js';
 import { Td } from '../../components/td.js';
 import { baseUrl } from '../../constants.js';
 
-import type { IAlbum } from '../../types.js';
-
 type Properties = {
-  readonly album: IAlbum;
+  readonly album: Album;
 };
 
 const Row = ({ album }: Properties) => (

@@ -1,14 +1,13 @@
-import { Row } from './row.js';
+import type { Album } from '../../album.js';
 import { Layout } from '../../components/layout.js';
 import { Th } from '../../components/th.js';
-
-import type { IAlbum } from '../../types.js';
+import { Row } from './row.js';
 
 type Properties = {
-  readonly albums: IAlbum[] | undefined;
+  readonly albums: Album[] | undefined;
 };
 
-const Home = ({ albums }: Properties) => {
+const HomePage = ({ albums }: Properties) => {
   const albumRows = albums?.map((album) => (
     <Row album={album} key={album.name} />
   ));
@@ -41,4 +40,4 @@ const Home = ({ albums }: Properties) => {
   );
 };
 
-export { Home };
+export { HomePage };

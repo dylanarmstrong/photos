@@ -5,18 +5,13 @@
   },
   "description": "Just a super, simple, spectacular S3 photo browser",
   "devDependencies": {
-    "@dylanarmstrong/eslint-config": "^0.9.0",
     "@dylanarmstrong/tsconfig": "^0.0.3",
-    "eslint": "^9.39.3",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-unicorn": "^63.0.0",
-    "prettier": "^3.8.1",
-    "prettier-plugin-tailwindcss": "^0.7.2",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.56.0"
+    "dotenv-cli": "^11.0.0",
+    "oxlint": "^1.71.0",
+    "prettier": "^3.8.4",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "prettier-plugin-tailwindcss": "^0.8.0",
+    "typescript": "^6.0.3"
   },
   "homepage": "https://github.com/dylanarmstrong/photos",
   "license": "ISC",
@@ -24,6 +19,7 @@
   "name": "@dylanarmstrong/photos",
   "prettier": {
     "plugins": [
+      "prettier-plugin-organize-imports",
       "prettier-plugin-tailwindcss"
     ],
     "singleQuote": true,
@@ -36,10 +32,17 @@
   },
   "scripts": {
     "build": "pnpm run -r build",
+    "check": "pnpm format:check && pnpm lint && pnpm run audit",
     "convert": "pnpm --filter ./packages/convert run build && node ./packages/convert/lib/index.js",
-    "dev": "pnpm run -r --filter='!./packages/convert' build && pnpm --stream=true run -r --filter='!./packages/convert' dev",
-    "lint": "prettier --write --ignore-unknown ./packages/*/src/ && eslint --fix ./packages/*/src/",
-    "start": "pnpm --filter './packages/server' run start"
+    "dev": "dotenv -e .env -- pnpm run dev:workspaces",
+    "dev:workspaces": "pnpm run -r --filter='!./packages/convert' build && pnpm --stream=true run -r --filter='!./packages/convert' dev",
+    "fix": "pnpm format:write && pnpm lint:fix",
+    "format:check": "prettier --check --ignore-unknown ./packages/*/src/",
+    "format:write": "prettier --write --ignore-unknown ./packages/*/src/",
+    "lint": "oxlint ./packages/*/src/",
+    "lint:fix": "oxlint --fix ./packages/*/src/",
+    "start": "pnpm --filter './packages/server' run start",
+    "verify": "pnpm fix && pnpm check && pnpm build"
   },
   "type": "module"
 }

@@ -1,12 +1,11 @@
 import { imageDomain, sizes } from './constants.js';
+import type { ParsedExif } from './schemas/exif.js';
 import { signUrl } from './utilities.js';
-
-import type { IPhoto, SqlRowExif } from './types.js';
 
 const divide = (string_: string) => {
   const split = string_
     .split('/')
-    .map((value) => Number.parseInt(value))
+    .map((value) => Math.trunc(Number(value)))
     .filter((value) => !Number.isNaN(value));
   if (split.length === 2 && split[1] !== 0) {
     return split[0] / split[1];
@@ -14,7 +13,27 @@ const divide = (string_: string) => {
   return Number.NaN;
 };
 
-class Photo implements IPhoto {
+const mapCoord = (coord: string, index: number) => {
+  switch (index) {
+    case 1: {
+      return Math.trunc(Number(coord)) / 60;
+    }
+    case 2: {
+      return Math.trunc(Number(coord)) / 360_000;
+    }
+    default: {
+      return Math.trunc(Number(coord));
+    }
+  }
+};
+
+const getLatLng = (gps: string) =>
+  gps
+    .split(' ')
+    .map((coord, index) => mapCoord(coord, index))
+    .reduce((accumulator, current) => accumulator + current, 0);
+
+class Photo {
   album: string;
   datetime: string;
   file: string;
@@ -31,7 +50,7 @@ class Photo implements IPhoto {
   private _shutterSpeedValue: string;
   width: number;
 
-  constructor(row: SqlRowExif) {
+  constructor(row: ParsedExif) {
     this._fNumber = row.f_number;
     this._focalLength = row.focal_length;
     this._isoSpeedRatings = row.iso_speed_ratings;
@@ -83,13 +102,13 @@ class Photo implements IPhoto {
     const { gpsLatitude, gpsLatitudeRef, gpsLongitude, gpsLongitudeRef } = this;
     if (gpsLatitude && gpsLatitudeRef && gpsLongitude && gpsLongitudeRef) {
       return `${gpsLatitude.replace(
-        /(\d+)\/1 (\d+)\/1 (\d+)\/10+$/,
+        /(\d+)\/1 (\d+)\/1 (\d+)\/10+$/u,
         (_, group1, group2, group3) =>
-          `${group1}˚${group2}'${(Number.parseInt(group3) / 100).toFixed(0)}"`,
+          `${group1}˚${group2}'${(Math.trunc(Number(group3)) / 100).toFixed(0)}"`,
       )} ${gpsLatitudeRef}, ${gpsLongitude.replace(
-        /(\d+)\/1 (\d+)\/1 (\d+)\/100$/,
+        /(\d+)\/1 (\d+)\/1 (\d+)\/100$/u,
         (_, group1, group2, group3) =>
-          `${group1}˚${group2}'${(Number.parseInt(group3) / 100).toFixed(0)}"`,
+          `${group1}˚${group2}'${(Math.trunc(Number(group3)) / 100).toFixed(0)}"`,
       )} ${gpsLongitudeRef}`;
     }
     return '-';
@@ -98,29 +117,8 @@ class Photo implements IPhoto {
   get latLng(): [number, number] | undefined {
     const { gpsLatitude, gpsLatitudeRef, gpsLongitude, gpsLongitudeRef } = this;
     if (gpsLongitude && gpsLatitude && gpsLatitudeRef && gpsLongitudeRef) {
-      const mapCoord = (coord: string, index: number) => {
-        switch (index) {
-          case 1: {
-            return Number.parseInt(coord) / 60;
-          }
-          case 2: {
-            return Number.parseInt(coord) / 360_000;
-          }
-          default: {
-            return Number.parseInt(coord);
-          }
-        }
-      };
-
-      let nLongitude = gpsLongitude
-        .split(' ')
-        .map((coord, index) => mapCoord(coord, index))
-        .reduce((accumulator, current) => accumulator + current, 0);
-
-      let nLatitude = gpsLatitude
-        .split(' ')
-        .map((coord, index) => mapCoord(coord, index))
-        .reduce((accumulator, current) => accumulator + current, 0);
+      let nLongitude = getLatLng(gpsLongitude);
+      let nLatitude = getLatLng(gpsLatitude);
 
       if (gpsLongitudeRef === 'W') {
         nLongitude *= -1;
@@ -138,7 +136,7 @@ class Photo implements IPhoto {
 
   get displayDate() {
     return this.datetime
-      .replace(/:..$/, '')
+      .replace(/:..$/u, '')
       .replaceAll('-', '/')
       .replace(' ', ' @ ');
   }
@@ -183,7 +181,7 @@ class Photo implements IPhoto {
   }
 
   get images() {
-    const baseFile = encodeURIComponent(this.file.replace(/\.[^./]+$/, ''));
+    const baseFile = encodeURIComponent(this.file.replace(/\.[^./]+$/u, ''));
     const base = `${imageDomain}/${this.album}`;
     const { x, y } = this;
 

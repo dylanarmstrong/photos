@@ -1,6 +1,9 @@
 packages:
   - packages/*
+allowBuilds:
+  '@tailwindcss/oxide': false
+  better-sqlite3: true
+  esbuild: false
+  sharp: false
 onlyBuiltDependencies:
   - better-sqlite3
-  - esbuild
-  - sharp

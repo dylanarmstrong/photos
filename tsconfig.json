@@ -1,9 +1,8 @@
 {
   "compilerOptions": {
-    "outDir": "./lib"
+    "outDir": "./lib",
+    "skipLibCheck": true
   },
   "extends": "@dylanarmstrong/tsconfig",
-  "include": [
-    "./src/**/*"
-  ]
+  "include": ["./src/**/*"]
 }

@@ -1,23 +1,22 @@
-import { Photo } from './photo.js';
+import type { Album } from '../../album.js';
 import { Layout } from '../../components/layout.js';
 import { Link } from '../../components/link.js';
 import { baseUrl, imagesPerPage } from '../../constants.js';
-
-import type { IAlbum } from '../../types.js';
+import { ViewPhoto } from './view-photo.js';
 
 type Properties = {
-  readonly album: IAlbum;
+  readonly album: Album;
   readonly nextPage: string;
   readonly page: number;
   readonly pages: number;
   readonly prevPage: string;
 };
 
-const Album = ({ album, nextPage, page, pages, prevPage }: Properties) => {
+const AlbumPage = ({ album, nextPage, page, pages, prevPage }: Properties) => {
   const photos = album.photos
     .slice((page - 1) * imagesPerPage, page * imagesPerPage)
     .map((photo, index) => (
-      <Photo
+      <ViewPhoto
         albumName={album.name}
         index={index}
         key={photo.file}
@@ -54,4 +53,4 @@ const Album = ({ album, nextPage, page, pages, prevPage }: Properties) => {
   );
 };
 
-export { Album };
+export { AlbumPage };

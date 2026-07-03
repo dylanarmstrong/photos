@@ -32,12 +32,12 @@ const files = await readdir(folder, { recursive: true });
 
 // Filter files once - only include files that match pattern
 const photoFiles = files.filter((file) =>
-  /^(?!.*_w\d+.*$).*\.(jpeg|png)/.test(file),
+  /^(?!.*_w\d+.*$).*\.(jpeg|png)/u.test(file),
 );
 
 const getBase = (pathName: string): [string, string] => {
   const baseFolder = path.dirname(pathName);
-  const baseFile = path.basename(pathName).replace(/\.[^./]+$/, '');
+  const baseFile = path.basename(pathName).replace(/\.[^./]+$/u, '');
   return [baseFolder, baseFile];
 };
 
@@ -71,9 +71,11 @@ for (const file of photoFiles) {
 
 // Statistics tracking
 let conversionsCompleted = 0;
-const totalPossibleConversions = photoFiles.length * requested.length * 3; // All possible conversions
+// All possible conversions
+const totalPossibleConversions = photoFiles.length * requested.length * 3;
 const conversionsAlreadyDone =
-  totalPossibleConversions - conversionsNeeded.length; // Already completed
+  // Already completed
+  totalPossibleConversions - conversionsNeeded.length;
 const totalConversions = conversionsNeeded.length;
 const startTime = Date.now();
 
@@ -198,20 +200,27 @@ console.log(
 );
 
 // Process all needed conversions
+const conversionPromises: Array<Promise<void>> = [];
 for (const conversion of conversionsNeeded) {
   const pathName = path.join(folder, conversion.file);
 
   switch (conversion.format) {
     case 'avif': {
-      limitAvif(() => avif(pathName, conversion.width));
+      conversionPromises.push(
+        limitAvif(() => avif(pathName, conversion.width)),
+      );
       break;
     }
     case 'webp': {
-      limitWebp(() => webp(pathName, conversion.width));
+      conversionPromises.push(
+        limitWebp(() => webp(pathName, conversion.width)),
+      );
       break;
     }
     case 'jpeg': {
-      limitJpeg(() => jpeg(pathName, conversion.width));
+      conversionPromises.push(
+        limitJpeg(() => jpeg(pathName, conversion.width)),
+      );
       break;
     }
     default: {
@@ -220,10 +229,7 @@ for (const conversion of conversionsNeeded) {
   }
 }
 
-// Wait for all conversions to complete by checking the queue
-while (conversionsCompleted < totalConversions) {
-  await new Promise((resolve) => setTimeout(resolve, 100));
-}
+await Promise.all(conversionPromises);
 
 // Clear the stats interval and show final stats
 clearInterval(statsInterval);

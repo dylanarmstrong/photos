@@ -1,8 +1,7 @@
 import classNames from 'classnames';
 
 import { sizes } from '../constants.js';
-
-import type { IPhoto } from '../types.js';
+import type { Photo } from '../photo.js';
 
 type Properties = {
   readonly className?: Partial<{
@@ -10,7 +9,7 @@ type Properties = {
     picture: string;
   }>;
   readonly pageName: 'details' | 'album';
-  readonly photo: IPhoto;
+  readonly photo: Photo;
   readonly size: (typeof sizes)[number];
 };
 
