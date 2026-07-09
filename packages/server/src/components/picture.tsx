@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 
-import { sizes } from '../constants.js';
+import type { sizes } from '../constants.js';
 import type { Photo } from '../photo.js';
 
 type Properties = {

@@ -8,8 +8,8 @@ import { parseExifSchema } from './schemas/exif.js';
 import { filterUndefined } from './utilities.js';
 
 const database = new Database('../../images.db', {
-  readonly: true,
   fileMustExist: true,
+  readonly: true,
 });
 
 const stmtGetAlbums = database.prepare(`
